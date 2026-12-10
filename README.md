@@ -22,7 +22,7 @@ npm run build
 
 ## Configure Supabase
 
-1. Open the project SQL Editor and execute [the migration](supabase/migrations/20261210000100_christmas_unwrapped.sql) once using a project admin account. You can also apply it through a linked Supabase CLI project. The migration is transactional and adds a new `cu_private` schema and four `cu_*` API functions.
+1. Open the project SQL Editor and execute the SQL files in [the migrations directory](supabase/migrations) once each, in filename order using a project admin account. You can also apply it through a linked Supabase CLI project. The migration is transactional and adds a new `cu_private` schema and four `cu_*` API functions.
 2. Create or select a confirmed email/password user in **Authentication → Users**. Copy its user ID and run this in SQL Editor with that UUID in place of the placeholder.
 
    ```sql
@@ -32,7 +32,7 @@ npm run build
    ```
 
 3. The app defaults to the assigned Supabase project and its publishable key. To use a different environment, copy `.env.example` to `.env.local` and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. Database passwords and secret/service-role keys belong outside the frontend and Git.
-4. Sign in under `/host`. Create a round and open registration. Under **Invitations & QR**, copy the generated URL or QR code. Register using a second browser profile, return to the host and start the competition, then start the player's timer. Verify that one solved word appears in the host view. Lock registration first if you need a waiting period before the competition begins.
+4. Sign in under `/host`. Create a round and open registration. Under **Invitations & QR**, copy the generated URL or QR code. Register using a second browser profile, then start the word search from the player’s device. Each player gets a personal deadline. Verify that one solved word appears in the host view. Lock registration to stop new entries while registered players finish.
 
 Host rights are scoped across all Christmas Unwrapped rounds in this project. Make sure anyone added to the host allowlist is authorised to see participant names and results. Each registration resumes using the original browser profile's local storage. Display names are unique per round. Registration links act as bearer invitations, so share them with your intended participants.
 

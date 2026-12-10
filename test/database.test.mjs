@@ -22,6 +22,7 @@ test('migration enforces the official competition lifecycle and ranking', async 
       'select nullif(current_setting(''request.jwt.claim.sub'', true), '''')::uuid';
   `)
   await db.exec(migration)
+  await db.exec(await readFile(new URL('../supabase/migrations/20261210000200_rolling_entry.sql', import.meta.url), 'utf8'))
   const one = async (sql, parameters = []) => (await db.query(sql, parameters)).rows[0]?.result
   const dashboard = () => one('select cu_host_dashboard() as result')
   const status = (id, phase) => one('select cu_host_status($1,$2) as result', [id, phase])
@@ -58,11 +59,20 @@ test('migration enforces the official competition lifecycle and ranking', async 
   assert.equal((await play(player1, 'join', 'Ignored retry')).name, 'Rebekah')
   await assert.rejects(play(player2, 'join', 'REBEKAH'), /already registered/)
   assert.equal((await play(player2, 'join', 'Joy')).phase, 'waiting')
-  await assert.rejects(play(player1, 'start'), /has not started/)
+  const early = await play(player1, 'start')
+  assert.equal(early.phase, 'playing')
 
   await db.exec('set role authenticated')
   await status(id, 'locked')
+  assert.equal((await play(player1, 'start')).deadline, early.deadline)
+  await assert.rejects(play(randomUUID(), 'join', 'Late'), /currently closed/)
   await status(id, 'running')
+  assert.equal((await play(null)).phase, 'open')
+  await db.exec('begin')
+  const late = randomUUID()
+  await play(late, 'join', 'Late')
+  assert.ok(Date.parse((await play(late, 'start')).deadline) > Date.parse(early.deadline))
+  await db.exec('rollback')
   await db.exec('reset role')
   const puzzle = (await db.query('select grid,words from cu_private.rounds')).rows[0]
   assert.equal(validatePuzzle(puzzle.grid.match(/.{15}/g), puzzle.words), true)

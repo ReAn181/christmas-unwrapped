@@ -12,13 +12,13 @@ const tabs = [
 ]
 const statuses = {
   setup: ['Configure', 'Registration not open'], open: ['Open', 'Registration open'],
-  locked: ['Locked', 'Registration locked'], running: ['In progress', 'Round in progress'], closed: ['Closed', 'Round closed'],
+  locked: ['Locked', 'Registration locked'], running: ['In progress', 'Registration open'], closed: ['Closed', 'Round closed'],
 }
 const transitions = {
   setup: [['Open registration', 'open']],
-  open: [['Lock registration', 'locked'], ['Start competition', 'running']],
-  locked: [['Start competition', 'running'], ['Reopen registration', 'open']],
-  running: [['Close round', 'closed']],
+  open: [['Lock registration', 'locked']],
+  locked: [['Reopen registration', 'open']],
+  running: [['Lock registration', 'locked'], ['Close round', 'closed']],
   closed: [],
 }
 const defaults = () => sample.words.map(({ answer, clue, reference }) => ({ answer, clue, reference }))
