@@ -1,24 +1,48 @@
 # Christmas Unwrapped
 
-**An ancient promise. An extraordinary birth. An everlasting message.**
+An invitation-only Christmas word-search competition with a private host dashboard, built in React, Tailwind CSS and Supabase. The app carries over the original 18 clues and their Scripture and carol references from the Apps Script prototype.
 
-A private-invitation Christmas word-search competition for university students, designed for mobile-first gameplay and an organiser-only results dashboard.
+## Run locally
 
-## Project status
+Use Node.js 24.
 
-The original application is a Google Apps Script prototype. A Vercel/Next.js migration is planned. **This repository is an initialization scaffold, not a deployed or tested website.**
+```sh
+npm ci
+npm run dev
+npm test
+npm run build
+```
 
-## Security before source upload
+| Route | Purpose |
+| --- | --- |
+| `/` | Player landing page |
+| `/practice` | Independent practice puzzle. No account or database required. |
+| `/play?invite=<round-invite>` | Registration, waiting room and official puzzle. The host generates the link. |
+| `/host` | Host sign-in, round controls, participants, leaderboard, QR invitations and CSV export. |
 
-1. Change this GitHub repository's visibility to **Private** in Settings → General → Danger Zone → Change repository visibility.
-2. Do not commit event invitation tokens, host keys, Google service account keys, or actual participant results.
-3. Configure server-side persistence and authentication before allowing official attempts.
+## Configure Supabase
 
-## Competition overview
+1. Open the project SQL Editor and execute [the migration](supabase/migrations/20261210000100_christmas_unwrapped.sql) once using a project admin account. You can also apply it through a linked Supabase CLI project. The migration is transactional and adds a new `cu_private` schema and four `cu_*` API functions.
+2. Create or select a confirmed email/password user in **Authentication → Users**. Copy its user ID and run this in SQL Editor with that UUID in place of the placeholder.
 
-- 15×15 word search, 18 themed answers, 10-minute deadline.
-- Ten points per solved word, minus three points for a hinted solved word.
-- Host-only leaderboard; rank by score, shortest server-recorded time to final score, then fewest hints.
-- Practice and official rounds must remain separate.
+   ```sql
+   insert into cu_private.hosts (user_id)
+   values ('HOST_AUTH_USER_UUID'::uuid)
+   on conflict do nothing;
+   ```
 
-The production dashboard URL will be provided **only after** a successful live deployment and verification.
+3. The app defaults to the assigned Supabase project and its publishable key. To use a different environment, copy `.env.example` to `.env.local` and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. Database passwords and secret/service-role keys belong outside the frontend and Git.
+4. Sign in under `/host`. Create a round and open registration. Under **Invitations & QR**, copy the generated URL or QR code. Register using a second browser profile, return to the host and start the competition, then start the player's timer. Verify that one solved word appears in the host view. Lock registration first if you need a waiting period before the competition begins.
+
+Host rights are scoped across all Christmas Unwrapped rounds in this project. Make sure anyone added to the host allowlist is authorised to see participant names and results. Each registration resumes using the original browser profile's local storage. Display names are unique per round. Registration links act as bearer invitations, so share them with your intended participants.
+
+## Architecture and scoring
+
+- **UI** uses a Vite static build. Player selections support dragging, tapping endpoints and keyboard activation. Host data refreshes every five seconds.
+- **Backend** uses a private PostgreSQL schema for rounds, allowlisted hosts and attempts. Supabase Auth controls dashboard access. Narrow RPC functions validate round transitions, invitation and attempt credentials, deadlines, selections and scores. The database generates an official grid per round and withholds accepted endpoints until a player solves a word or requests a hint.
+- **Ranking** uses score descending, server-recorded time to final score ascending, then hints ascending. Registration order and attempt UUID break exact ties. A solved word earns 10 points, or 7 if the player used its hint. Players must find at least one word to appear in the ranked results. The official round ends for each player at the deadline, on submission, or when the host closes the round.
+- **Migration scope** covers the application and original puzzle content. Google Sheets registrations and results are in the original system.
+
+## Vercel
+
+The repository includes the Vite framework setting and routes for direct navigation. Git-triggered Vercel deployment is disabled in `vercel.json`. Enable it or start a manual deployment when you are ready. Keep the Supabase configuration above available for official play.
