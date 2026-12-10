@@ -32,7 +32,7 @@ function csvValue(value) {
 
 function exportResults(players) {
   const rows = [['Rank', 'Name', 'Score', 'Words found', 'Hints', 'Time to score (ms)', 'Status'],
-    ...players.map((player, index) => [index + 1, player.name, player.score, player.found, player.hints, player.timeMs, player.status])]
+    ...players.map((player, index) => [player.found ? index + 1 : '', player.name, player.score, player.found, player.hints, player.timeMs, player.status])]
   const url = URL.createObjectURL(new Blob(['\uFEFF' + rows.map(row => row.map(csvValue).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }))
   const anchor = document.createElement('a')
   anchor.href = url
@@ -47,7 +47,7 @@ function Invite({ round }) {
   const link = round ? `${location.origin}/play?invite=${round.invite}` : ''
   useEffect(() => {
     let live = true
-    if (link) QRCode.toDataURL(link, { width: 240, margin: 2, color: { dark: '#103b2e', light: '#ffffff' } })
+    if (link) QRCode.toDataURL(link, { width: 640, margin: 4, color: { dark: '#103b2e', light: '#ffffff' } })
       .then(image => { if (live) setQr(image) })
       .catch(() => { if (live) setNotice('The QR code could not be generated. Share the link below.') })
     return () => { live = false }
@@ -59,27 +59,27 @@ function Invite({ round }) {
       <div className="actions"><button className="button primary" onClick={async () => {
         try { await navigator.clipboard.writeText(link); setNotice('Invitation copied.') }
         catch { setNotice('Select and copy the invitation link above.') }
-      }}>Copy link</button><a href={link} className="button subtle" target="_blank" rel="noreferrer">Open invitation <ArrowRight size={16}/></a></div>
+      }}>Copy link</button><a href={link} className="button subtle" target="_blank" rel="noreferrer">Open invitation <ArrowRight size={16}/></a>{qr && <a href={qr} download="christmas-invitation.png" className="button subtle"><Download size={16}/> Download QR</a>}</div>
       <p role="status">{notice}</p>
     </> : <p>Create a round to generate its invitation.</p>}
   </section>
 }
 
-function Results({ players, ranked, participants, search }) {
-  const list = participants ? players : ranked
+function Results({ players, ranked, participants, allResults, search }) {
+  const list = participants || allResults ? players : ranked
   const query = search.trim().toLowerCase()
   const matched = list.map((player, index) => ({ ...player, rank: index + 1 }))
     .filter(player => player.name.toLowerCase().includes(query) || player.status.toLowerCase().includes(query))
   return <section className="panel section">
-    <div className="section-heading"><div><h2>{participants ? 'Participants' : 'Leaderboard'}</h2>
-      <p>{participants ? 'Registration and play status for this round.' : 'Higher score, faster time to score, then fewer hints. Registration order breaks exact ties.'}</p></div>
-      {!participants && <button className="button primary" disabled={!ranked.length} onClick={() => exportResults(ranked)}><Download size={16}/> Export CSV</button>}
+    <div className="section-heading"><div><h2>{participants ? 'Participants' : allResults ? 'Round results' : 'Leaderboard'}</h2>
+      <p>{participants ? 'Registration and play status for this round.' : allResults ? 'Export every registration, including unfinished attempts and players without a score.' : 'Higher score, faster time to score, then fewer hints. Registration order breaks exact ties.'}</p></div>
+      {!participants && <button className="button primary" disabled={!list.length} onClick={() => exportResults(list)}><Download size={16}/> Export CSV</button>}
     </div>
     {matched.length ? <div className="table-wrap"><table><thead><tr>
       {!participants && <th scope="col">Rank</th>}<th scope="col">Player</th><th scope="col">Status</th><th scope="col">Words</th><th scope="col">Hints</th><th scope="col">Time</th><th scope="col">Score</th>
     </tr></thead><tbody>{matched.map(p => <tr key={p.id}>
-      {!participants && <td>{p.rank}</td>}<th scope="row">{p.name}</th><td>{p.status}</td><td>{p.found} / 18</td><td>{p.hints}</td><td>{p.found ? formatTime(p.timeMs) : '—'}</td><td>{p.score}</td>
-    </tr>)}</tbody></table></div> : <p className="empty">{query ? 'No matching players.' : participants ? 'No players have registered yet.' : 'Results appear when players find a word.'}</p>}
+      {!participants && <td>{p.found ? p.rank : '—'}</td>}<th scope="row">{p.name}</th><td>{p.status}</td><td>{p.found} / 18</td><td>{p.hints}</td><td>{p.found ? formatTime(p.timeMs) : '—'}</td><td>{p.score}</td>
+    </tr>)}</tbody></table></div> : <p className="empty">{query ? 'No matching players.' : participants || allResults ? 'No players have registered yet.' : 'Results appear when players find a word.'}</p>}
   </section>
 }
 
@@ -113,6 +113,7 @@ export function Host() {
   const [draft, setDraft] = useState(defaults)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [refreshError, setRefreshError] = useState('')
   const [loaded, setLoaded] = useState(false)
   const [updated, setUpdated] = useState(null)
   const [pendingStatus, setPendingStatus] = useState(null)
@@ -134,9 +135,9 @@ export function Host() {
       fetching = true
       try {
         const value = await rpc('cu_host_dashboard', { p_round: roundId || null })
-        if (live) { setDashboard(value); setLoaded(true); setUpdated(new Date()); }
+        if (live) { setRefreshError(''); setDashboard(value); setLoaded(true); setUpdated(new Date()); }
       } catch (problem) {
-        if (live) setError(problem.message)
+        if (live) setRefreshError(problem.message)
       } finally { fetching = false }
     }
     refresh()
@@ -203,7 +204,8 @@ export function Host() {
       <header className="host-header"><input type="search" aria-label="Search participants" placeholder="Search participants…" value={search} onChange={event => { setSearch(event.target.value); setTab('Participants') }}/><div className="host-avatar"><span>{(session.user.email || 'H').charAt(0).toUpperCase()}</span><div><strong>Event host</strong><small>{session.user.email}</small></div></div></header>
       <div className="host-title"><p className="eyebrow"><Sparkles size={15}/> CHRISTMAS UNWRAPPED</p><h1>{tab === 'Dashboard' ? 'Competition dashboard' : tab}</h1>{tab === 'Dashboard' && <p>Manage your Christmas Unwrapped competition.</p>}</div>
       {error && <p className="notice error" role="alert">{error}</p>}
-      {!loaded && !error && <p role="status">Loading dashboard…</p>}
+      {refreshError && <p className="notice error" role="alert">{refreshError}</p>}
+      {!loaded && !refreshError && !error && <p role="status">Loading dashboard…</p>}
       {loaded && <>
         {rounds.length > 1 && <div className="round-picker"><label htmlFor="round-picker">Viewing round</label><select id="round-picker" value={round?.id || ''} onChange={event => setRoundId(event.target.value)}>{rounds.map(item => <option key={item.id} value={item.id}>{item.title} · {statuses[item.status][0]}</option>)}</select></div>}
         {tab === 'Dashboard' && <div className="dashboard-grid">
@@ -241,7 +243,7 @@ export function Host() {
           <button className="button primary" onClick={() => go('Competition')}>Go to competition <ArrowRight size={17}/></button>
         </section>}
         {tab === 'Invitations & QR' && <Invite key={round?.id} round={round}/>}
-        {['Participants', 'Leaderboard', 'Results & Export'].includes(tab) && <Results players={players} ranked={ranked} participants={tab === 'Participants'} search={search}/>}
+        {['Participants', 'Leaderboard', 'Results & Export'].includes(tab) && <Results players={players} ranked={ranked} allResults={tab === 'Results & Export'} participants={tab === 'Participants'} search={search}/>}
       </>}
       {pendingStatus && <section className="confirm-bar" role="alert"><strong>{pendingStatus.target === 'running' ? 'Start the round and close registration?' : 'Close this round and end all active attempts?'}</strong><button className="button danger" disabled={busy} onClick={() => { updateStatus(pendingStatus.round, pendingStatus.target); setPendingStatus(null) }}>Confirm</button><button className="button subtle" onClick={() => setPendingStatus(null)}>Cancel</button></section>}
     </main>
