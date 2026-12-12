@@ -28,7 +28,7 @@ function practiceMove(current, action, extra) {
   const solved = highlights.filter(item => item.answer).map(item => item.id)
   const hintIds = action === 'hint' ? [...(current.hintIds || []), word.id] : (current.hintIds || [])
   return { ...current, now, highlights, hintIds, found: solved.length, hints: hintIds.length, score: score(solved, hintIds),
-    phase: solved.length === 18 ? 'completed' : 'playing', message: action === 'select' ? 'Word found!' : null }
+    phase: solved.length === clues.length ? 'completed' : 'playing', message: action === 'select' ? 'Word found!' : null }
 }
 
 function Board({ grid, highlights, enabled, onSelect }) {
@@ -207,7 +207,7 @@ export function Player({ practice = false, invite }) {
     {state?.grid && <>
       <div className="game-stats">
         <span><Clock3 size={19}/> {playing ? formatTime(Math.ceil(remaining / 1000) * 1000) : 'Round ended'}</span>
-        <span><Puzzle size={19}/> {state.found} / 18 found</span>
+        <span><Puzzle size={19}/> {state.found} / {state.clues.length} found</span>
         <span><Trophy size={19}/> {state.score} pts</span>
       </div>
       {done && <div className="notice success" role="status"><strong>{state.phase === 'completed' ? 'Round complete.' : 'Time is up.'}</strong> You scored {state.score} points and used {state.hints} {state.hints === 1 ? 'hint' : 'hints'}. {practice && <button className="button subtle" onClick={start}>Play again</button>}</div>}

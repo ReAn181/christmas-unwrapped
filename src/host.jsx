@@ -65,7 +65,7 @@ function Invite({ round }) {
   </section>
 }
 
-function Results({ players, ranked, participants, allResults, search }) {
+function Results({ wordCount, players, ranked, participants, allResults, search }) {
   const list = participants || allResults ? players : ranked
   const query = search.trim().toLowerCase()
   const matched = list.map((player, index) => ({ ...player, rank: index + 1 }))
@@ -78,7 +78,7 @@ function Results({ players, ranked, participants, allResults, search }) {
     {matched.length ? <div className="table-wrap"><table><thead><tr>
       {!participants && <th scope="col">Rank</th>}<th scope="col">Player</th><th scope="col">Status</th><th scope="col">Words</th><th scope="col">Hints</th><th scope="col">Time</th><th scope="col">Score</th>
     </tr></thead><tbody>{matched.map(p => <tr key={p.id}>
-      {!participants && <td>{p.found ? p.rank : '—'}</td>}<th scope="row">{p.name}</th><td>{p.status}</td><td>{p.found} / 18</td><td>{p.hints}</td><td>{p.found ? formatTime(p.timeMs) : '—'}</td><td>{p.score}</td>
+      {!participants && <td>{p.found ? p.rank : '—'}</td>}<th scope="row">{p.name}</th><td>{p.status}</td><td>{p.found} / {wordCount}</td><td>{p.hints}</td><td>{p.found ? formatTime(p.timeMs) : '—'}</td><td>{p.score}</td>
     </tr>)}</tbody></table></div> : <p className="empty">{query ? 'No matching players.' : participants || allResults ? 'No players have registered yet.' : 'Results appear when players find a word.'}</p>}
   </section>
 }
@@ -119,6 +119,7 @@ export function Host() {
   const [pendingStatus, setPendingStatus] = useState(null)
   const userId = session?.user?.id
   const { round, rounds, players } = dashboard
+  const wordCount = round?.wordCount ?? sample.words.length
   const ranked = players.filter(player => player.found > 0)
   const canCreate = !rounds.some(item => item.status !== 'closed')
 
@@ -211,7 +212,7 @@ export function Host() {
         {tab === 'Dashboard' && <div className="dashboard-grid">
           <section className="hero host-hero"><div className="hero-copy">
             <p className="eyebrow">CHRISTMAS UNWRAPPED</p><h2>An interactive<br/>Christmas competition</h2><p className="hero-script">Discover the words. Uncover the story.</p>
-            <div className="hero-stats"><span><Puzzle/><b>18<small>Hidden words</small></b></span><span><Clock3/><b>{round ? round.duration / 60 : 10}<small>Minutes</small></b></span><span><Trophy/><b>3<small>Winners</small></b></span></div>
+            <div className="hero-stats"><span><Puzzle/><b>{wordCount}<small>Hidden words</small></b></span><span><Clock3/><b>{round ? round.duration / 60 : 10}<small>Minutes</small></b></span><span><Trophy/><b>3<small>Winners</small></b></span></div>
             <div className="actions"><button className="button gold" onClick={() => go('Competition')}><Play size={16}/> {canCreate ? 'Start a new round' : 'Manage round'}</button><a className="button glass" href="/practice" target="_blank" rel="noreferrer"><FlaskConical size={16}/> Practice mode</a></div>
           </div></section>
           {controls}
@@ -219,7 +220,7 @@ export function Host() {
             <div className="metrics">{[['Registered', Users, players.length], ['Playing now', Play, players.filter(p => p.status === 'Playing').length], ['Completed', Check, players.filter(p => p.status === 'Completed').length], ['Expired', Clock3, players.filter(p => p.status === 'Expired').length]].map(([label, Icon, value]) => <div key={label}><Icon size={20}/><b>{value}<small>{label}</small></b></div>)}</div></section>
           <section className="panel section"><h2><Zap/> Quick actions</h2><div className="quick-actions">{[['Competition', Play, 'Run competition'], ['Content & Clues', BookOpen, 'Edit game content'], ['Invitations & QR', QrCode, 'Share invitation'], ['Results & Export', Download, 'Export results']].map(([target, Icon, label]) => <button key={target} onClick={() => go(target)}><Icon size={20}/>{label}</button>)}</div></section></div>
           <section className="panel section podium"><h2><Trophy/> Top three {round?.status !== 'closed' && <small>· Provisional</small>}</h2><p>Ranked by score, time and hints.</p>
-            {ranked.length ? <ol>{ranked.slice(0, 3).map((player, i) => <li key={player.id}><span className={`medal medal-${i + 1}`}>{i + 1}</span><div><strong>{player.name}</strong><small>{player.found} / 18 words · {player.hints} {player.hints === 1 ? 'hint' : 'hints'} · {formatTime(player.timeMs)}</small></div><b>{player.score} pts</b></li>)}</ol> : <p className="empty">The top three will appear as players solve clues.</p>}
+            {ranked.length ? <ol>{ranked.slice(0, 3).map((player, i) => <li key={player.id}><span className={`medal medal-${i + 1}`}>{i + 1}</span><div><strong>{player.name}</strong><small>{player.found} / {wordCount} words · {player.hints} {player.hints === 1 ? 'hint' : 'hints'} · {formatTime(player.timeMs)}</small></div><b>{player.score} pts</b></li>)}</ol> : <p className="empty">The top three will appear as players solve clues.</p>}
             <button className="button subtle" onClick={() => go('Leaderboard')}>View full leaderboard <ArrowRight size={17}/></button>
           </section>
           <blockquote className="footer-quote"><span>“</span> Beyond the gifts and celebrations lies a promise fulfilled, a Saviour born, and a love that came near.</blockquote>
@@ -243,7 +244,7 @@ export function Host() {
           <button className="button primary" onClick={() => go('Competition')}>Go to competition <ArrowRight size={17}/></button>
         </section>}
         {tab === 'Invitations & QR' && <Invite key={round?.id} round={round}/>}
-        {['Participants', 'Leaderboard', 'Results & Export'].includes(tab) && <Results players={players} ranked={ranked} allResults={tab === 'Results & Export'} participants={tab === 'Participants'} search={search}/>}
+        {['Participants', 'Leaderboard', 'Results & Export'].includes(tab) && <Results wordCount={wordCount} players={players} ranked={ranked} allResults={tab === 'Results & Export'} participants={tab === 'Participants'} search={search}/>}
       </>}
       {pendingStatus && <section className="confirm-bar" role="alert"><strong>{pendingStatus.target === 'running' ? 'Start the round and close registration?' : 'Close this round and end all active attempts?'}</strong><button className="button danger" disabled={busy} onClick={() => { updateStatus(pendingStatus.round, pendingStatus.target); setPendingStatus(null) }}>Confirm</button><button className="button subtle" onClick={() => setPendingStatus(null)}>Cancel</button></section>}
     </main>

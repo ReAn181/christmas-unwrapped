@@ -20,7 +20,7 @@
     {
       "id": 1,
       "answer": "IMMANUEL",
-      "clue": "A name given to Jesus meaning “God with us”, reminding us that God came near to humanity.",
+      "clue": "This name for Jesus means “God with us.” Look for the spelling that begins with I and has two M’s together.",
       "reference": "Isaiah 7:14; Matthew 1:23",
       "chapter": 0,
       "start": 4,
@@ -28,156 +28,102 @@
     },
     {
       "id": 2,
-      "answer": "COUNSELLOR",
-      "clue": "One who offers wisdom and guidance. Jesus was foretold as a Wonderful ________.",
-      "reference": "Isaiah 9:6",
-      "chapter": 0,
-      "start": 12,
-      "end": 147
-    },
-    {
-      "id": 3,
       "answer": "MESSIAH",
-      "clue": "The promised Saviour whom people had been waiting for generations to receive.",
+      "clue": "People waited for God to send this promised Saviour. The title means “anointed one” and begins with Mess.",
       "reference": "John 1:41",
       "chapter": 0,
       "start": 173,
       "end": 179
     },
     {
-      "id": 4,
-      "answer": "AUGUSTUS",
-      "clue": "The Roman emperor who ordered a census around the time of Jesus' birth. A month of the year is named after him.",
-      "reference": "Luke 2:1",
-      "chapter": 1,
-      "start": 19,
-      "end": 124
-    },
-    {
-      "id": 5,
+      "id": 3,
       "answer": "BETHLEHEM",
-      "clue": "The little town to which Mary and Joseph travelled and where Jesus was born.",
+      "clue": "Mary and Joseph travelled to this town, where Jesus was born. Complete the carol title “O Little Town of ___.”",
       "reference": "Luke 2:4–7",
       "chapter": 1,
       "start": 62,
       "end": 190
     },
     {
-      "id": 6,
+      "id": 4,
       "answer": "MANGER",
-      "clue": "Intended for feeding animals, but on the first Christmas it became a baby's cradle.",
+      "clue": "Mary laid baby Jesus in this feeding trough for animals. The carol “Away in a ___” gives you its name.",
       "reference": "Luke 2:7",
       "chapter": 1,
       "start": 151,
       "end": 156
     },
     {
-      "id": 7,
+      "id": 5,
       "answer": "NATIVITY",
-      "clue": "The story of Jesus' birth, often recreated at Christmas using figures of Mary, Joseph and the baby Jesus.",
+      "clue": "A Christmas scene with Mary, Joseph and baby Jesus shows the story of his birth. What word comes before “scene” or “play”?",
       "reference": "Luke 2:1–20",
       "chapter": 1,
       "start": 115,
       "end": 213
     },
     {
-      "id": 8,
+      "id": 6,
       "answer": "SHEPHERDS",
-      "clue": "They were watching over their flocks at night when angels announced the birth of Jesus.",
+      "clue": "These people were watching their sheep in the fields at night when an angel told them Jesus had been born. Look for the plural.",
       "reference": "Luke 2:8–16",
       "chapter": 2,
       "start": 72,
       "end": 184
     },
     {
-      "id": 9,
+      "id": 7,
       "answer": "HERALD",
-      "clue": "Someone who announces important news. Complete the carol: “Hark! The ______ Angels Sing.”",
+      "clue": "This word means a messenger who announces news. Fill in the missing word in “Hark! The ___ Angels Sing.”",
       "reference": "Luke 2:9–14; Hark! The Herald Angels Sing",
       "chapter": 2,
       "start": 53,
       "end": 133
     },
     {
-      "id": 10,
-      "answer": "TIDINGS",
-      "clue": "An old-fashioned word for news, often associated with comfort and joy at Christmas.",
-      "reference": "Luke 2:10; God Rest Ye Merry, Gentlemen",
-      "chapter": 2,
-      "start": 199,
-      "end": 205
-    },
-    {
-      "id": 11,
-      "answer": "EXCELSIS",
-      "clue": "Complete the angelic proclamation sung in Christmas carols: “Gloria in ______ Deo.”",
-      "reference": "Luke 2:14; Gloria in excelsis Deo",
-      "chapter": 2,
-      "start": 9,
-      "end": 107
-    },
-    {
-      "id": 12,
+      "id": 8,
       "answer": "MAGI",
-      "clue": "The wise men who followed a star and brought gifts of gold, frankincense and myrrh.",
+      "clue": "These wise men followed a star and brought gold, frankincense and myrrh. What four-letter name beginning with M describes them?",
       "reference": "Matthew 2:1–12",
       "chapter": 3,
       "start": 113,
       "end": 161
     },
     {
-      "id": 13,
+      "id": 9,
       "answer": "HEROD",
-      "clue": "The king who feared losing his throne when he heard that another king had been born.",
+      "clue": "This king of Judea was troubled when the wise men asked about a newborn king. His five-letter name starts with He and ends with d.",
       "reference": "Matthew 2:3–16",
       "chapter": 3,
       "start": 141,
       "end": 197
     },
     {
-      "id": 14,
-      "answer": "NAZARENE",
-      "clue": "A title given to Jesus because He grew up in the town of Nazareth.",
-      "reference": "Matthew 2:23",
-      "chapter": 3,
-      "start": 25,
-      "end": 130
-    },
-    {
-      "id": 15,
+      "id": 10,
       "answer": "NOEL",
-      "clue": "Another word for Christmas, appearing in the carol “The First ______.”",
+      "clue": "This four-letter word means Christmas. It begins with N and completes the carol title “The First ___.”",
       "reference": "Traditional carol; Luke 2:8–14",
       "chapter": 4,
       "start": 146,
       "end": 188
     },
     {
-      "id": 16,
+      "id": 11,
       "answer": "CAROL",
-      "clue": "A festive song sung at Christmas, often celebrating the birth of Jesus.",
+      "clue": "“Silent Night” and “Joy to the World” are both examples of this kind of Christmas song. What do you call one such song?",
       "reference": "Traditional practice; Luke 2:13–14",
       "chapter": 4,
       "start": 5,
       "end": 61
     },
     {
-      "id": 17,
+      "id": 12,
       "answer": "WREATH",
-      "clue": "A circular Christmas decoration whose unbroken shape symbolises eternity and everlasting love.",
+      "clue": "This ring of evergreen branches often has a red bow and hangs on a front door at Christmas. Its first letter is a silent W.",
       "reference": "Traditional symbolism; John 3:16",
       "chapter": 4,
       "start": 11,
       "end": 86
-    },
-    {
-      "id": 18,
-      "answer": "REDEEMER",
-      "clue": "One who rescues or delivers others; a title given to Jesus because He came to save humanity.",
-      "reference": "Isaiah 59:20; Luke 1:68",
-      "chapter": 4,
-      "start": 76,
-      "end": 181
     }
   ]
 }

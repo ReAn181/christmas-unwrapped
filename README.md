@@ -1,6 +1,6 @@
 # Christmas Unwrapped
 
-An invitation-only Christmas word-search competition with a private host dashboard, built in React, Tailwind CSS and Supabase. The app carries over the original 18 clues and their Scripture and carol references from the Apps Script prototype.
+An invitation-only Christmas word-search competition with a private host dashboard, built in React, Tailwind CSS and Supabase. The app carries over the 12 simplified clues and their Scripture and carol references from the Apps Script prototype.
 
 ## Run locally
 

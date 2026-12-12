@@ -14,7 +14,7 @@ function Landing() {
       <div className="hero-copy">
         <p className="eyebrow"><Sparkles size={15}/> CHRISTMAS UNWRAPPED</p>
         <h1>Discover the words.<br/>Uncover the story.</h1>
-        <p className="hero-description">A Christmas word search inspired by the Nativity. Follow 18 clues and see how many words you can find in 10 minutes.</p>
+        <p className="hero-description">A Christmas word search inspired by the Nativity. Follow 12 clues and see how many words you can find in 10 minutes.</p>
         <a className="button gold" href="/practice"><FlaskConical size={18}/> Play a practice round <ArrowRight size={17}/></a>
       </div>
     </section>

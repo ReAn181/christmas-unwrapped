@@ -23,6 +23,9 @@ test('migration enforces the official competition lifecycle and ranking', async 
   `)
   await db.exec(migration)
   await db.exec(await readFile(new URL('../supabase/migrations/20261210000200_rolling_entry.sql', import.meta.url), 'utf8'))
+  await db.exec(await readFile(new URL('../supabase/migrations/20261212000100_twelve_words.sql', import.meta.url), 'utf8'))
+  assert.equal(payload.words.length, 12)
+  assert.ok(validatePuzzle(payload.grid, payload.words))
   const one = async (sql, parameters = []) => (await db.query(sql, parameters)).rows[0]?.result
   const dashboard = () => one('select cu_host_dashboard() as result')
   const status = (id, phase) => one('select cu_host_status($1,$2) as result', [id, phase])
@@ -44,6 +47,7 @@ test('migration enforces the official competition lifecycle and ranking', async 
   await assert.rejects(create, /Close the active round/)
   const { round } = await dashboard()
   assert.equal(round.id, id)
+  assert.equal(round.wordCount, 12)
   assert.equal(round.grid, undefined)
   assert.equal(round.words, undefined)
   assert.equal(round.status, 'setup')
@@ -76,6 +80,13 @@ test('migration enforces the official competition lifecycle and ranking', async 
   await db.exec('reset role')
   const puzzle = (await db.query('select grid,words from cu_private.rounds')).rows[0]
   assert.equal(validatePuzzle(puzzle.grid.match(/.{15}/g), puzzle.words), true)
+  await db.exec('begin')
+  for (const entry of puzzle.words) {
+    const result = await play(player1, 'select', null, entry.start, entry.end)
+    assert.equal(result.phase, result.found === 12 ? 'completed' : 'playing')
+  }
+  assert.equal((await play(player1)).score, 120)
+  await db.exec('rollback')
   const word = puzzle.words[0]
   const another = puzzle.words[1]
 
